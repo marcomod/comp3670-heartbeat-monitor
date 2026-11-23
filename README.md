@@ -1,6 +1,6 @@
 # COMP 3670 Heartbeat Monitor
 
-A local network monitor that uses UDP heartbeats to detect when a device stops responding. The starter implements the fixed-timeout baseline.
+A local network monitor that uses UDP heartbeats to detect when a device stops responding. It can run a single fixed timeout or compare three fixed timeouts with an adaptive timeout.
 
 ## Run on one machine
 
@@ -28,8 +28,29 @@ On the monitor machine, run `python3 monitor.py --bind 0.0.0.0`. On each other m
 
 Each UDP datagram carries one JSON object with a device ID (`device`), a random ID for the current client run (`session`), and an increasing sequence number (`seq`). The monitor uses its own clock to track elapsed time and ignores duplicate and out-of-order packets within a session. Starting a new session lets a restarted client begin its sequence at zero.
 
-The client defaults to `--interval 1` and the monitor to `--timeout 3`. To test the three-interval baseline at a faster heartbeat rate, use `--interval 0.5` on the client and `--timeout 1.5` on the monitor.
+Both programs default to `--interval 1`. In single-detector mode the monitor waits for three intervals by default. Set `--timeout` to use a different wait in seconds.
+
+## Compare the detectors
+
+Run the monitor in comparison mode and start the client as usual in a second terminal.
+
+```sh
+python3 monitor.py --compare
+```
+
+Set the same `--interval` on the client and monitor when changing the heartbeat rate. The monitor timestamps each accepted packet once and shares it with all four detectors. Each transition shows the detector name and the timeout it used.
+
+| Detector | Time before marking offline |
+| --- | --- |
+| `fixed-2` | 2 heartbeat intervals |
+| `fixed-3` | 3 heartbeat intervals |
+| `fixed-5` | 5 heartbeat intervals |
+| `adaptive` | 3 intervals at startup, then a value between 2 and 6 intervals |
+
+The adaptive detector keeps up to 20 gaps between accepted heartbeats per device. After five gaps, it estimates the timeout as the mean gap plus four population standard deviations, then limits the result to the 2–6 interval range. A client restart or a gap longer than six intervals clears the history and restores the startup timeout.
+
+Run the detector checks with `python3 -m unittest`.
 
 ## Experiment to build next
 
-Add an adaptive timeout and feed both rules the same heartbeat stream. Use a test script to simulate variable delay and bursts of loss. Record false offline alerts, time from a planned client stop to an offline alert, and heartbeat packets sent per second.
+Use a test script to simulate variable delay and bursts of loss. Record false offline alerts, time from a planned client stop to an offline alert, and heartbeat packets sent per second.
