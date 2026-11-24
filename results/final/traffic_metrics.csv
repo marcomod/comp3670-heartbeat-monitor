@@ -1,0 +1,4 @@
+interval_s,trials,mean_offered_packets_per_s,mean_offered_payload_bytes_per_s
+0.5,30,8.0,600.6666666666666
+1.0,30,4.0,299.3333333333333
+2.0,30,2.0,149.33333333333334

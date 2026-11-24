@@ -4,7 +4,7 @@ A local network monitor that uses UDP heartbeats to detect when a device stops r
 
 ## Run on one machine
 
-Use Python 3.10 or newer. The project uses the Python standard library.
+Use Python 3.10 or newer. The client, monitor, and experiment runner use the Python standard library.
 
 Start the monitor in one terminal.
 
@@ -79,13 +79,29 @@ Each run writes three files into a new folder under `results/`.
 
 The false-alert rate uses the time from a device's first accepted heartbeat to its planned stop. Detection delay is the time to the first offline transition at or after the stop. If a detector already marked the device offline before it stopped, the row has `already_offline_at_stop=1` and a blank delay. Count those cases separately when summarizing results. Traffic columns repeat across the four detector rows because the rules share the packet stream. When totaling traffic, count each device once per trial. The byte rate measures heartbeat payload offered before simulated loss.
 
+## Final trial results
+
+The final run used the command above with seeds 3670–3679, three scenarios, and three heartbeat intervals. Each of the **90 simulated trials** ran four senders for 60 seconds. The raw [packet trace](results/final/packets.csv), [event log](results/final/events.csv), and [per-device summary](results/final/summary.csv) are in `results/final/`.
+
+| Chart | Calculation | Source table |
+| --- | --- | --- |
+| [False offline alerts](results/final/false-offline-alerts.png) | Total false alerts divided by total monitored device-minutes for each detector, scenario, and interval | [Detector metrics](results/final/detector_metrics.csv) |
+| [Detection delay](results/final/detection-delay.png) | Median and 25th–75th percentiles for clients that were online just before stopping. The lower panels show the share already offline. | [Detector metrics](results/final/detector_metrics.csv) |
+| [Heartbeat traffic](results/final/heartbeat-traffic.png) | Mean offered packets and JSON payload bytes per second across trials, summed across senders within each trial | [Traffic metrics](results/final/traffic_metrics.csv) |
+
+With Matplotlib installed, regenerate the charts and aggregate tables from the committed CSVs.
+
+```sh
+python3 plot_results.py results/final
+```
+
 ## Remaining work
 
 The approximate 70/30 split is for ownership of the work still to do.
 
 | Owner | Share | Remaining deliverables |
 | --- | --- | --- |
-| Marco | 70% | Run the final trial matrix by Dec 2, check the CSVs, and make the false-alert, detection-delay, and traffic charts. Write the report sections on the design, implementation, findings, and limitations. Assemble the report and verify the source and report submission by Dec 9. |
+| Marco | 70% | Use the final trial results to write the report sections on the design, implementation, findings, and limitations. Assemble the report and verify the source and report submission by Dec 9. |
 | Matteo | 30% | Verify the README from a fresh clone and rerun a trial with the same seed to check reproducibility. Prepare the eight-minute slides and rehearse the live UDP demo before the Week 12 presentation. Write the experiment setup and procedures section and review the final report. |
 
 Check the presentation slot in Brightspace and get the demo ready before that class.
