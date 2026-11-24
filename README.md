@@ -51,6 +51,41 @@ The adaptive detector keeps up to 20 gaps between accepted heartbeats per device
 
 Run the detector checks with `python3 -m unittest`.
 
-## Experiment to build next
+## Run the experiments
 
-Use a test script to simulate variable delay and bursts of loss. Record false offline alerts, time from a planned client stop to an offline alert, and heartbeat packets sent per second.
+Run a quick comparison at the default one-second heartbeat interval.
+
+```sh
+python3 experiment.py
+```
+
+Run ten trials per scenario and heartbeat interval for the final comparison.
+
+```sh
+python3 experiment.py --seed 3670 --trials 10 --interval 0.5 --interval 1 --interval 2
+```
+
+The runner feeds all four detectors the same packet arrivals on a simulated clock. Each seed fixes the send schedules, jitter, and loss windows for that trial. The default is four simulated devices sending for 60 seconds. All scenarios get six clean intervals for warmup. After that, `clean` continues with immediate delivery, `jitter` adds a random delay of up to two seconds per packet, and `burst-loss` drops every packet sent during windows lasting two to four seconds. Each device stops sending at the configured time. Packets already in flight can still arrive.
+
+Use `--scenario clean`, `--scenario jitter`, or `--scenario burst-loss` to select profiles. The options can be repeated. See `python3 experiment.py --help` for device count, duration, and output options. Use the live UDP commands above for the demo.
+
+Each run writes three files into a new folder under `results/`.
+
+| File | What it records |
+| --- | --- |
+| `packets.csv` | One row per simulated send, with sequence number, send time, arrival time, and payload length. A blank arrival time marks simulated loss. |
+| `events.csv` | Each planned client stop and detector transition, with the event time on the simulated clock. |
+| `summary.csv` | One row per detector and device in each trial, with false alerts, detection delay, and offered traffic. |
+
+The false-alert rate uses the time from a device's first accepted heartbeat to its planned stop. Detection delay is the time to the first offline transition at or after the stop. If a detector already marked the device offline before it stopped, the row has `already_offline_at_stop=1` and a blank delay. Count those cases separately when summarizing results. Traffic columns repeat across the four detector rows because the rules share the packet stream. When totaling traffic, count each device once per trial. The byte rate measures heartbeat payload offered before simulated loss.
+
+## Remaining work
+
+The approximate 70/30 split is for ownership of the work still to do.
+
+| Owner | Share | Remaining deliverables |
+| --- | --- | --- |
+| Marco | 70% | Run the final trial matrix by Dec 2, check the CSVs, and make the false-alert, detection-delay, and traffic charts. Write the report sections on the design, implementation, findings, and limitations. Assemble the report and verify the source and report submission by Dec 9. |
+| Matteo | 30% | Verify the README from a fresh clone and rerun a trial with the same seed to check reproducibility. Prepare the eight-minute slides and rehearse the live UDP demo before the Week 12 presentation. Write the experiment setup and procedures section and review the final report. |
+
+Check the presentation slot in Brightspace and get the demo ready before that class.

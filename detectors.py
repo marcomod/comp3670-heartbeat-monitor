@@ -93,13 +93,25 @@ class DetectorMonitor:
         if device.adaptive is not None:
             yield "adaptive", device.adaptive.seconds
 
+    def next_deadline(self) -> float | None:
+        """Return the next online detector's expiry on the receiver clock."""
+        return min(
+            (
+                device.last_seen + timeout
+                for device in self.devices.values()
+                for detector, timeout in self._timeouts(device)
+                if detector in device.online_detectors
+            ),
+            default=None,
+        )
+
     def process(self, now: float, heartbeat: Heartbeat | None = None) -> list[StatusChange]:
         """Check expired deadlines before processing an optional arrival at now."""
         changes = []
         for device_id, device in self.devices.items():
             silence = now - device.last_seen
             for detector, timeout in self._timeouts(device):
-                if detector in device.online_detectors and silence >= timeout:
+                if detector in device.online_detectors and now >= device.last_seen + timeout:
                     device.online_detectors.remove(detector)
                     changes.append(StatusChange(device_id, detector, False, now, timeout, silence))
 
