@@ -95,13 +95,42 @@ With Matplotlib installed, regenerate the charts and aggregate tables from the c
 python3 plot_results.py results/final
 ```
 
-## Remaining work
+Verification from a fresh clone at `46b9ca9` passed all eight tests, reproduced the three raw CSVs byte for byte, and regenerated the three charts.
 
-The approximate 70/30 split is for ownership of the work still to do.
+## Week 12 presentation
 
-| Owner | Share | Remaining deliverables |
+Download the [PowerPoint with timed speaker notes](presentation/comp3670-udp-heartbeat-monitor.pptx).
+
+The slides and speaker notes are ready for rehearsal. Slides 1–8 target **7:40 total**, including the live demo from **4:45 to 6:55**. Slide 9 has the full detection-delay chart for questions. Confirm the presentation slot in Brightspace and choose one presenter. Other team members can drive the demo and answer questions.
+
+Rehearse the sender start, stop, and restart on two laptops before class. The demo notes use UDP port 9000 for the LAN monitor and port 9001 for the loopback fallback, so both monitors can be ready. Switch to the fallback if the LAN sender produces no `ONLINE` lines within five seconds.
+
+## Report outline
+
+The team-written report is due **Dec 9**. Aim for 14–15 pages within the required 10–25 pages, one column, single-spaced, in 14-point font.
+
+| Section | Owner | Target pages | What to include |
+| --- | --- | ---: | --- |
+| Title and abstract | Marco | 1 | Registered team names, problem, approach, and main finding. Write the abstract after the results. |
+| Introduction | Marco | 1 | Why a UDP heartbeat monitor infers failure from silence. State the trade-off between false alerts, detection delay, and traffic. |
+| System design | Marco | 2 | Sender and monitor diagram, packet fields, and how the four rules use the same arrivals. |
+| Implementation | Marco | 2 | Packet acceptance, timeout expiry, and restart behavior. Explain fixed `2T`, `3T`, and `5T` and the adaptive calculation, with a one-second example. |
+| Experimental method | Matteo | 2 | The 90-trial matrix, six-interval warm-up, impairment profiles, scheduled stop, and metric definitions. |
+| Results | Marco | 3 | Use the [false-alert](results/final/false-offline-alerts.png), [detection-delay](results/final/detection-delay.png), and [heartbeat traffic](results/final/heartbeat-traffic.png) charts. Compare the same half-second variable-delay case across the first two figures. |
+| Discussion and conclusion | Marco | 1–2 | Compare the rules under one-second burst loss. Explain what the simulator covers and how the six-interval warm-up gives different cadences different amounts of time under impairment. |
+| Verification and reproduction | Matteo | 2 | Test results, live demo observations, commit, Python version, commands, seeds, and links to the data and plotting script. |
+
+Use the [verified detector metrics](results/final/detector_metrics.csv) and [traffic metrics](results/final/traffic_metrics.csv) when checking the draft. At 0.5-second intervals under variable delay, fixed 2× had a 0.63 s median across 27 of 40 stops. The other 13 clients were already flagged offline when they stopped. The traffic chart counts packets and JSON payload bytes offered before simulated loss.
+
+## Remaining milestones
+
+Marco owns about **70%** of the remaining work, including the technical sections, results, final assembly, and submission. Matteo owns about **30%**, including methods, reproduction, and demo rehearsal. Confirm the Brightspace team roster and record each member's actual contributions.
+
+| When | Marco | Matteo |
 | --- | --- | --- |
-| Marco | 70% | Use the final trial results to write the report sections on the design, implementation, findings, and limitations. Assemble the report and verify the source and report submission by Dec 9. |
-| Matteo | 30% | Verify the README from a fresh clone and rerun a trial with the same seed to check reproducibility. Prepare the eight-minute slides and rehearse the live UDP demo before the Week 12 presentation. Write the experiment setup and procedures section and review the final report. |
-
-Check the presentation slot in Brightspace and get the demo ready before that class.
+| Nov 27 | Set up the report and check Brightspace registration and submission instructions. | Confirm the Week 12 slot and prepare the LAN and loopback demo paths. |
+| Before the Week 12 presentation | Rehearse the talk with the chosen presenter and practice explaining the delay sample counts. | Test both demo paths and rehearse the sender handoff. |
+| Nov 28–Dec 2 | Draft the introduction, design, implementation, and results. Draw the system diagram. | Draft methods and reproduction. Follow this README from a fresh clone and record the live check. |
+| Dec 3–5 | Write the discussion, conclusion, and abstract. Assemble the first draft. | Cross-check chart values and captions and review the method and metric definitions. |
+| Dec 6–8 | Revise and format the report. Verify that the source is accessible through the required submission method. | Check that the final files open and the reproduction commands run. |
+| Dec 9 | Submit the report and source as directed in Brightspace and keep the receipt. | Verify that the uploaded files are the final versions. |
