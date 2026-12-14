@@ -2,6 +2,14 @@
 
 A local network monitor that uses UDP heartbeats to detect when a device stops responding. It can run a single fixed timeout or compare three fixed timeouts with an adaptive timeout.
 
+## Interactive demo
+
+**[Try the live demo](https://udp-heartbeat-monitor.vercel.app/)** · [Demo source and setup](demo/)
+
+Choose **Drop 3 packets** to see three detectors raise false alarms while the sender keeps running. Then choose **Stop device** to compare how quickly each detector recognizes a real stop. The browser simulation also lets you vary packet delay and explore results from 90 recorded Python trials.
+
+[![The sender is running after three lost heartbeats. Fixed 2×, Fixed 3× and Adaptive report it offline while Fixed 5× stays online.](demo/packet-loss.png)](https://udp-heartbeat-monitor.vercel.app/)
+
 ## Run on one machine
 
 Use Python 3.10 or newer. The client, monitor, and experiment runner use the Python standard library.

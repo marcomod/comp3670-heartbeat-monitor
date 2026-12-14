@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 136" fill="none" stroke-linejoin="round">
+<defs>
+ <linearGradient id="shell" x2=".82" y2="1"><stop stop-color="#92dcff"/><stop offset=".44" stop-color="#4285e9"/><stop offset="1" stop-color="#18448e"/></linearGradient>
+ <linearGradient id="edge"><stop stop-color="#163885"/><stop offset=".36" stop-color="#378aff"/><stop offset=".4" stop-color="#6accff"/><stop offset=".47" stop-color="#214fba"/><stop offset="1" stop-color="#376fd5"/></linearGradient>
+ <linearGradient id="glass" x2=".45" y2="1"><stop stop-color="#153a85"/><stop offset=".45" stop-color="#09214d"/><stop offset="1" stop-color="#081a42"/></linearGradient>
+ <pattern id="keys" width="8" height="5" patternUnits="userSpaceOnUse"><rect x=".5" y=".5" width="7" height="4" fill="#092051" rx=".6"/></pattern>
+ <pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 10V0H10" stroke="#4282eb" opacity=".5" stroke-width=".65"/></pattern>
+ <filter id="light" x="-60%" y="-80%" width="220%" height="260%"><feGaussianBlur stdDeviation="3"/></filter>
+</defs>
+<path d="M15 101L112 74 170 104 71 133Z" fill="#1558df" opacity=".45" filter="url(#light)"/>
+<path d="M19 90L110 65 165 94V101Q165 104 160 105L74 129Q70 130 66 128L21 103Q19 102 19 99Z" fill="url(#edge)" stroke="#6eaffd"/>
+<path d="M19 96L111 68 163 94Q168 97 161 99L74 123Q70 124 66 122L21 99Z" fill="url(#shell)" stroke="#83caff"/>
+<path d="M28 103L40 110M44 112L49 115" stroke="#0a2464" stroke-width="2.2"/>
+<path d="M134 109L148 105" stroke="#82fdff" stroke-width="2"/>
+<g transform="matrix(.86 -.24 1 .54 28 95)">
+ <rect width="96" height="25" rx="2" fill="url(#keys)" stroke="#1a3c80"/>
+ <path d="M30 24H66" stroke="#122558" stroke-width="3"/>
+ <rect x="31" y="29" width="34" height="12" rx="1" stroke="#b1ecff" fill="#659eef"/>
+</g>
+<g transform="matrix(1 -.28 .155 1 8 29)">
+ <rect width="94" height="70" rx="5" x="-3" y="-2" fill="url(#shell)" stroke="#a8e2ff"/>
+ <rect width="94" height="70" rx="4" fill="#09183b" stroke="#519eff" stroke-width="1.3"/>
+ <rect x="4" y="5" width="86" height="59" rx="1.5" fill="url(#glass)" stroke="#2455ad"/>
+ <rect x="4" y="5" width="86" height="59" fill="url(#grid)"/>
+ <circle cx="47" cy="2.5" r="1" fill="#5da4fe"/>
+ <path id="pulse" d="M11 37H27L33 28L40 46L49 15L56 53L62 31L67 37H83" stroke="#3cffff" stroke-width="2.6" stroke-linecap="round"/>
+ <use href="#pulse" filter="url(#light)" stroke-width="6"/>
+ <path d="M5 6H58L18 63H5Z" fill="#97caff" opacity=".065"/>
+</g>
+</svg>

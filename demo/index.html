@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>UDP Heartbeat Monitor · Marco Modestino</title>
+    <meta
+      name="description"
+      content="Drop UDP heartbeats, delay packets and stop a simulated device. Compare four failure detectors in real time and explore 90 network trials."
+    />
+    <link rel="icon" href="/pulse.svg" />
+  </head>
+  <body>
+    <a class="skip" href="#simulation">Skip to simulation</a>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="#simulation"
+          ><img width="34" height="34" src="/pulse.svg" alt="" />Heartbeat</a
+        >
+        <nav aria-label="Demo">
+          <a href="#simulation" aria-current="location">Simulation</a>
+          <a href="#results">Results</a>
+          <a href="#method">Under the hood</a>
+        </nav>
+        <a
+          class="github"
+          href="https://github.com/marcomod/comp3670-heartbeat-monitor"
+          target="_blank"
+          rel="noopener"
+        >
+          <svg width="19" height="19" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M12 .7A11.6 11.6 0 0 0 8.32 23.3c.6.1.8-.26.8-.58v-2.23c-3.3.72-4-1.4-4-1.4-.54-1.37-1.32-1.73-1.32-1.73-1.07-.73.09-.72.09-.72 1.19.08 1.82 1.23 1.82 1.23 1.06 1.82 2.78 1.3 3.46 1 .1-.76.41-1.28.75-1.58-2.64-.3-5.4-1.31-5.4-5.86 0-1.3.46-2.36 1.22-3.19-.12-.3-.53-1.51.12-3.15 0 0 1-.32 3.26 1.22a11 11 0 0 1 5.95 0c2.26-1.54 3.25-1.22 3.25-1.22.66 1.64.25 2.85.13 3.15a4.65 4.65 0 0 1 1.22 3.19c0 4.56-2.78 5.55-5.42 5.85.43.37.8 1.1.8 2.22v3.22c0 .32.22.69.82.58A11.6 11.6 0 0 0 12 .7Z"
+            />
+          </svg>
+          GitHub <i data-lucide="arrow-up-right"></i>
+        </a>
+      </div>
+    </header>
+    <main class="wrap">
+      <section id="simulation" tabindex="-1">
+        <div class="intro">
+          <div>
+            <h1>UDP Heartbeat Monitor</h1>
+            <p class="lead">Is the device offline, or did the network just drop a packet?</p>
+          </div>
+          <p>
+            This browser demo models a Python network monitor. A device sends a heartbeat every second.
+            Each fresh heartbeat resets four timers. If a timer runs out, that detector reports the
+            device offline.
+          </p>
+        </div>
+        <div class="panel">
+          <div class="scope">
+            <div class="tools">
+              <span class="live"><b class="dot"></b><span id="mode">Live simulation</span></span>
+              <time id="clock">00:00:12</time>
+              <button id="pause" aria-label="Pause simulation" title="Pause simulation">
+                <i data-lucide="pause"></i>
+              </button>
+              <button id="reset" aria-label="Reset simulation" title="Reset simulation">
+                <i data-lucide="rotate-ccw"></i>
+              </button>
+            </div>
+            <div class="network">
+              <div class="machine" id="device">
+                <img src="/src/sender.svg" alt="" /><strong>Sender</strong>
+              </div>
+              <div class="route">
+                <span id="sender-state">Sender running</span>
+                <div id="wire" aria-hidden="true"><div id="flights"></div></div>
+                <div class="sequences">
+                  <span>Last sent <b id="sent"></b></span
+                  ><span>Last accepted <b id="accepted"></b></span>
+                </div>
+              </div>
+              <div class="machine"><img src="/src/monitor.svg" alt="" /><strong>Monitor</strong></div>
+            </div>
+            <div class="trace">
+              <div class="trace-head">
+                <span>Packet timeline</span><small class="legend good">Received</small
+                ><small class="legend lost">Dropped</small
+                ><small class="legend late" hidden>Ignored</small>
+              </div>
+              <canvas
+                id="timeline"
+                role="img"
+                aria-label="Last ten seconds of heartbeat arrivals and packet loss"
+              ></canvas>
+              <div class="axis" aria-hidden="true">
+                <span>−10s</span><span>−8s</span><span>−6s</span><span>−4s</span><span>−2s</span
+                ><span>Now</span>
+              </div>
+            </div>
+          </div>
+          <div class="actions">
+            <div class="buttons">
+              <button id="drop"><i data-lucide="unplug"></i><span>Drop 3 packets</span></button>
+              <button id="jitter" title="Vary packet delay by up to 2 seconds" aria-pressed="false">
+                <i data-lucide="shuffle"></i><span>Add jitter</span>
+              </button>
+              <button id="stop"><i data-lucide="square"></i><span>Stop device</span></button>
+            </div>
+            <div id="compact" aria-label="Detector status" role="group"></div>
+            <div class="hint">
+              <i data-lucide="info"></i>
+              <div role="status" aria-atomic="true">
+                <p id="explanation"></p>
+                <p id="learning"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="heading">
+          <h2>Detector comparison</h2>
+          <a href="#method">How it works <i data-lucide="arrow-down"></i></a>
+        </div>
+        <div id="rules"></div>
+      </section>
+      <section id="results">
+        <h2>Experiment results</h2>
+        <p class="lead">
+          Explore 90 recorded Python trials, independent of the live demo. In each trial, all four
+          detectors watched the same four simulated senders.
+        </p>
+        <div class="paper">
+          <div class="filters">
+            <fieldset id="conditions"><legend>Network conditions</legend></fieldset>
+            <fieldset id="interval"><legend>Heartbeat interval</legend></fieldset>
+          </div>
+          <div id="chart"></div>
+          <div class="traffic">
+            <div>
+              <h3>Heartbeat traffic</h3>
+              <p>All four senders, before packet loss<br /><span class="scale">0–8 packets/s</span></p>
+            </div>
+            <div id="traffic"></div>
+          </div>
+          <div class="finding">
+            <h3>Key finding</h3>
+            <p id="finding" role="status"></p>
+          </div>
+        </div>
+        <p class="note">
+          Each setting covers ten 60-second trials. Median delays exclude senders already marked offline
+          when they stopped. Traffic counts JSON payloads only.
+          <a href="https://github.com/marcomod/comp3670-heartbeat-monitor/tree/main/results/final"
+            >View data <i data-lucide="arrow-up-right"></i
+          ></a>
+        </p>
+      </section>
+      <section id="method">
+        <h2>Under the hood</h2>
+        <div class="method-grid">
+          <article>
+            <i data-lucide="radio"></i>
+            <h3>One packet a second</h3>
+            <p>
+              In the Python project, a device sends a tiny UDP message every second. UDP doesn’t
+              guarantee delivery. A quiet connection can mean the sender stopped or a packet got lost.
+            </p>
+          </article>
+          <article>
+            <i data-lucide="list-ordered"></i>
+            <h3>Only fresh packets count</h3>
+            <p>
+              Each packet carries a device ID, a session ID and a sequence number. The monitor ignores
+              duplicates and older packets. A restart creates a new session so counting can start at zero
+              again.
+            </p>
+          </article>
+          <article>
+            <i data-lucide="timer"></i>
+            <h3>Four independent timers</h3>
+            <p>
+              Each accepted packet resets four countdowns. Three wait 2, 3 or 5 intervals. Adaptive
+              starts at 3, then learns from the gaps. A timeout while the device is running counts as a
+              false alert.
+            </p>
+          </article>
+        </div>
+        <section class="build" aria-labelledby="build-title">
+          <h3 id="build-title">How it was built</h3>
+          <dl>
+            <div>
+              <dt>Python and UDP sockets</dt>
+              <dd>
+                The client sends JSON heartbeats. The monitor timestamps arrivals using its own clock.
+              </dd>
+            </div>
+            <div>
+              <dt>Statistical analysis</dt>
+              <dd>Adaptive uses the average gap and its variation to adjust how long it waits.</dd>
+            </div>
+            <div>
+              <dt>Discrete-event simulation</dt>
+              <dd>
+                A seeded simulator replays packet arrivals and timer deadlines across 90 reproducible
+                trials.
+              </dd>
+            </div>
+            <div>
+              <dt>Automated tests</dt>
+              <dd>
+                Eight Python tests cover the monitor and experiments. Browser logic is checked against
+                all 1,440 sender and detector summaries.
+              </dd>
+            </div>
+            <div>
+              <dt>TypeScript and Vite</dt>
+              <dd>
+                The browser runs the detector logic locally and draws the packet timeline. The charts use
+                the original Python results.
+              </dd>
+            </div>
+          </dl>
+          <a href="https://github.com/marcomod/comp3670-heartbeat-monitor"
+            >Python source <i data-lucide="arrow-up-right"></i
+          ></a>
+          <a href="https://github.com/marcomod/comp3670-heartbeat-monitor/tree/main/results/final"
+            >Trial data <i data-lucide="arrow-up-right"></i
+          ></a>
+        </section>
+        <details>
+          <summary>How does the adaptive timeout work?</summary>
+          <p>
+            After five gaps, the detector uses the average of up to 20 recent gaps plus four population
+            standard deviations. It stays between two and six heartbeat intervals. Five steady one-second
+            gaps give a two-second timeout. A new session or a gap over six intervals clears the history.
+          </p>
+        </details>
+        <details>
+          <summary>How does the browser simulation compare to the experiments?</summary>
+          <p>
+            The browser models one device with a visible 0.86-second trip and a repeatable jitter
+            pattern. It starts with 12 seconds of steady traffic. No packets leave your browser. The
+            Python trials used four simulated senders, six warm-up intervals, then immediate delivery,
+            random delays up to two seconds, or bursts of loss lasting two to four seconds. You can run
+            the original UDP client and monitor locally from the repository.
+          </p>
+        </details>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap">
+        <span>UDP Heartbeat Monitor · Marco Modestino</span
+        ><a href="https://github.com/marcomod/comp3670-heartbeat-monitor"
+          >View Python source <i data-lucide="arrow-up-right"></i
+        ></a>
+      </div>
+    </footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
